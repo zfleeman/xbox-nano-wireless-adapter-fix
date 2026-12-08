@@ -106,7 +106,7 @@ The first time xdongle starts, it copies `FW_ACC_00U.bin` from Microsoft's adapt
 
 ## Undo
 
-Each step undoes one row of [What changes on your PC](#what-changes-on-your-pc). Steps 2 and 3 need an admin PowerShell. They use standard Windows tools, but haven't been run start to finish for this repo yet. If something doesn't match what you see, please open an issue.
+Each step undoes one row of [What changes on your PC](#what-changes-on-your-pc). Steps 2 and 3 need an admin PowerShell. Steps 1 to 3 have been run on the [tested setup](#tested-with). If something doesn't match what you see, please open an issue.
 
 1. **Stop xdongle and remove the Startup shortcut:** `powershell -ExecutionPolicy Bypass -File autostart.ps1 -Disable`
 2. **Put Microsoft's driver back on the adapter.** List the driver packages with `pnputil /enum-drivers` and find the one with Provider Name `libwdi` and Original Name `xbox_acc.inf` (the `.inf` is named after the device, so yours may differ). Note its Published Name, e.g. `oem76.inf`. Then remove it, which also takes it off the adapter:
@@ -115,7 +115,9 @@ Each step undoes one row of [What changes on your PC](#what-changes-on-your-pc).
    pnputil /delete-driver oem76.inf /uninstall
    ```
 
-   Unplug the adapter and plug it back in. Windows installs Microsoft's driver again from the driver store, and the adapter is back under "Network adapters" in Device Manager as "Xbox Wireless Adapter for Windows". In Device Manager, you can also right-click the adapter under "Universal Serial Bus devices", choose Uninstall device, and tick "Attempt to remove the driver for this device".
+   Then run `pnputil /scan-devices`, or unplug the adapter and plug it back in. Windows installs Microsoft's driver again from the driver store, and the adapter is back under "Network adapters" in Device Manager as "Xbox Wireless Adapter for Windows". Its name may end in "#2", because Windows numbers a network adapter that's been installed before. That's harmless. To check, `Get-PnpDevice -PresentOnly -InstanceId 'USB\VID_045E&PID_02FE*'` should show class `Net` and status `OK`.
+
+   In Device Manager, you can also right-click the adapter under "Universal Serial Bus devices", choose Uninstall device, and tick "Attempt to remove the driver for this device".
 3. **Remove Zadig's certificate:**
 
    ```
@@ -124,7 +126,7 @@ Each step undoes one row of [What changes on your PC](#what-changes-on-your-pc).
    ```
 
 4. **Delete this folder.**
-5. **Optional:** uninstall ViGEmBus and Python in Settings > Apps if nothing else uses them.
+5. **Optional:** uninstall ViGEmBus ("ViGEm Bus Driver") and Python in Settings > Apps if nothing else uses them. DS4Windows, game-streaming hosts like Sunshine and its fork Apollo (for Moonlight clients' controllers), and some other controller tools need ViGEmBus. Steam Input doesn't.
 
 ## Troubleshooting
 
